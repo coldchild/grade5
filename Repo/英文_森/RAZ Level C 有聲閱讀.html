@@ -11,6 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +52,8 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .page h2{margin:0 0 12px;color:var(--accent);font-family:var(--en);font-size:38px;font-weight:400}
 .page .pno{float:right;color:var(--mute);font-size:14px}
 .text{font-family:var(--en);font-size:40px;line-height:1.6;letter-spacing:.5px;word-spacing:4px;text-align:center}
-@media (max-width:600px){.text{font-size:30px}}
+.text.long{font-size:30px;line-height:1.75;text-align:left}
+@media (max-width:600px){.text{font-size:30px}.text.long{font-size:24px}}
 .text .w,.cap .w{font-weight:400}
 .s{border-radius:6px;padding:2px 1px;cursor:pointer;transition:background .2s}
 .s:hover{background:var(--accent-soft)}
@@ -197,7 +199,7 @@ function renderPage(){
   let ui=0;
   let h=`<div class="figs">`+(IMGS[pg.p]||[]).map(n=>`<img src="${IMGDATA[n]||(n+'.jpg')}" alt="page ${pg.p} picture">`).join("")+`</div>`;
   h+=`<span class="pno">p.${pg.p}</span>`+(pg.title?`<h2><span class="s" data-i="${ui++}">${esc(pg.title)}</span></h2>`:"");
-  h+=`<div class="text">`+splitSent(pg.text).map(s=>`<span class="s" data-i="${ui++}">${markWords(s.trim(),words)}</span> `).join("")+`</div>`;
+  h+=`<div class="text${pg.text.length>120?" long":""}">`+splitSent(pg.text).map(s=>`<span class="s" data-i="${ui++}">${markWords(s.trim(),words)}</span> `).join("")+`</div>`;
   if(pg.cap)h+=`<div class="cap">📷 `+splitSent(pg.cap).map(s=>`<span class="s">${markWords(s.trim(),words)}</span> `).join("")+`</div>`;
   $("page").innerHTML=h;
   $("pgLabel").textContent=`第 ${pg.p} 頁`;
@@ -274,7 +276,7 @@ const firstImg=b=>{const n=(b.pages[0].imgs||[])[0];return n?((b.imgdata||{})[n]
 if(BOOKS.length>1){
   $("shelf").innerHTML=BOOKS.map((b,i)=>`<button class="cover" data-i="${i}"><img src="${firstImg(b)}" alt=""><span>${esc(b.title)}</span></button>`).join("");
   $("shelf").onclick=e=>{const c=e.target.closest(".cover");if(c){loadBook(+c.dataset.i);showTab(true);window.scrollTo({top:0,behavior:"smooth"});}};
-}else $("shelf").hidden=true;
+}else $("shelf").style.display="none";
 let start=0;try{const t=localStorage.getItem("raz-lib-book-"+LIBKEY);const k=BOOKS.findIndex(b=>b.title===t);if(k>=0)start=k;}catch(e){}
 loadBook(start);
 </script>
