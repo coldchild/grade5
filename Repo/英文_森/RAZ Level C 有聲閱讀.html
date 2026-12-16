@@ -27,7 +27,7 @@ header .sub{opacity:.9;font-size:14px;margin-bottom:12px}
 <header>
   <h1>📘 RAZ Level C</h1>
   <div class="sub">2 本書 · 點上面的封面換書</div>
-  <div class="tabs"><button id="tabRead" class="on">📖 閱讀</button><button id="tabVocab">📝 單字總表</button></div>
+  <div class="tabs"><button id="tabRead" class="on">📖 閱讀</button><button id="tabVocab">📝 單字總表</button><button id="tabStar">⭐ 星號單字 <span id="starCount"></span></button></div>
 </header>
 
 <style>
@@ -64,6 +64,9 @@ td.en{font-weight:700;color:var(--word)}
 td.pos{color:var(--accent);font-style:italic;font-size:15px;white-space:nowrap}
 td.base,td.p{color:var(--mute);font-size:15px}
 .say{border:0;background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.star{border:0;background:none;font-size:24px;line-height:1;padding:2px 4px;color:#c9b458}
+.star.on{color:#f5a400}
+.empty{color:var(--mute);text-align:center;padding:28px 10px;font-size:17px}
 .hide-zh td.zh span{visibility:hidden}
 .hide-zh td.zh:hover span{visibility:visible}
 </style>
@@ -105,7 +108,20 @@ td.base,td.p{color:var(--mute);font-size:15px}
       <button class="btn" id="stop2">⏹ 停止</button>
     </div>
     <div class="vbox" style="margin-top:0">
-      <table id="allTable"><thead><tr><th></th><th>英文</th><th>詞性</th><th>中文</th><th>原型</th><th>頁數</th></tr></thead><tbody></tbody></table>
+      <table id="allTable"><thead><tr><th></th><th></th><th>英文</th><th>詞性</th><th>中文</th><th>原型</th><th>頁數</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section id="starView" hidden>
+    <div class="bar">
+      <strong>⭐ 這本書的星號單字 <span id="scount"></span> 個</strong>
+      <button class="btn" id="toggleZh2">🙈 遮住中文</button>
+      <button class="btn primary" id="playStar">🔊 全部念一次</button>
+      <button class="btn" id="stop3">⏹ 停止</button>
+    </div>
+    <div class="vbox" style="margin-top:0">
+      <table id="starTable"><thead><tr><th></th><th></th><th>英文</th><th>詞性</th><th>中文</th><th>原型</th><th>頁數</th></tr></thead><tbody></tbody></table>
+      <div class="empty" id="starEmpty">還沒有星號單字。在「本頁單字」或「單字總表」按 ☆ 就會加到這裡。</div>
     </div>
   </section>
 </main>
@@ -115,6 +131,10 @@ const BOOKS=[{"title": "Space", "level": "C", "author": "Katherine Page", "pages
 let BOOK,PAGES,VOCAB,TIMES,IMGDATA,IMGS,HAS_AUDIO,KEY,SOUNDS={},bi=0;
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const starKey=()=>"raz-star-"+BOOK.title;
+function getStars(){try{return new Set(JSON.parse(localStorage.getItem(starKey())||"[]"));}catch(e){return new Set(window.__stars?.[BOOK.title]||[]);}}
+function setStars(st){const a=[...st];try{localStorage.setItem(starKey(),JSON.stringify(a));}catch(e){(window.__stars||(window.__stars={}))[BOOK.title]=a;}}
+const starBtn=(v,st)=>`<button class="star${st.has(v.en)?" on":""}" data-star="${esc(v.en)}" title="加星號">${st.has(v.en)?"★":"☆"}</button>`;
 let cur=0, rate=+$("rate").value, voice=null, queueId=0;
 
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -168,7 +188,7 @@ function markWords(sent,words){
 }
 
 function renderPage(){
-  stopAll();const pg=PAGES[cur];const words=VOCAB.filter(v=>v.p===pg.p);
+  stopAll();const pg=PAGES[cur];const words=VOCAB.filter(v=>v.p===pg.p);const stars=getStars();
   let ui=0;
   let h=`<div class="figs">`+(IMGS[pg.p]||[]).map(n=>`<img src="${IMGDATA[n]||(n+'.jpg')}" alt="page ${pg.p} picture">`).join("")+`</div>`;
   h+=`<span class="pno">p.${pg.p}</span>`+(pg.title?`<h2><span class="s" data-i="${ui++}">${esc(pg.title)}</span></h2>`:"");
@@ -178,8 +198,8 @@ function renderPage(){
   $("pgLabel").textContent=`第 ${pg.p} 頁`;
   $("prev").disabled=cur===0;$("next").disabled=cur===PAGES.length-1;
   [...$("dots").children].forEach((b,i)=>b.classList.toggle("on",i===cur));
-  $("pageVocab").innerHTML=`<h3>📝 本頁單字（${words.length}）</h3><table><tr><th></th><th>英文</th><th>詞性</th><th>中文</th><th>原型</th></tr>`+
-    words.map(v=>`<tr><td><button class="say" data-say="${esc(v.base||v.en)}" data-say2="${esc(v.en)}">🔊</button></td><td class="en">${esc(v.en)}</td><td class="pos">${esc(v.pos)}</td><td>${esc(v.zh)}</td><td class="base">${v.base?"("+esc(v.base)+")":""}</td></tr>`).join("")+`</table>`;
+  $("pageVocab").innerHTML=`<h3>📝 本頁單字（${words.length}）</h3><table><tr><th></th><th></th><th>英文</th><th>詞性</th><th>中文</th><th>原型</th></tr>`+
+    words.map(v=>`<tr><td>${starBtn(v,stars)}</td><td><button class="say" data-say="${esc(v.base||v.en)}" data-say2="${esc(v.en)}">🔊</button></td><td class="en">${esc(v.en)}</td><td class="pos">${esc(v.pos)}</td><td>${esc(v.zh)}</td><td class="base">${v.base?"("+esc(v.base)+")":""}</td></tr>`).join("")+`</table>`;
   try{localStorage.setItem(KEY,cur);}catch(e){}
 }
 
@@ -213,19 +233,36 @@ function loadBook(i){
   document.querySelectorAll("#shelf .cover").forEach((c,j)=>c.classList.toggle("on",j===i));
   $("dots").innerHTML="";
   PAGES.forEach((pg,k)=>{const b=document.createElement("button");b.textContent=pg.p;b.onclick=()=>{cur=k;renderPage();};$("dots").appendChild(b);});
-  fillVocab();
+  fillVocab();fillStars();
   cur=0;try{const s=localStorage.getItem(KEY);if(s!==null&&+s>=0&&+s<PAGES.length)cur=+s;localStorage.setItem("raz-lib-book-"+LIBKEY,BOOK.title);}catch(e){}
   renderPage();
 }
 // vocab view
 function fillVocab(){
 $("vcount").textContent=VOCAB.length;
-$("allTable").querySelector("tbody").innerHTML=VOCAB.map(v=>`<tr><td><button class="say" data-say="${esc(v.en)}">🔊</button></td><td class="en">${esc(v.en)}</td><td class="pos">${esc(v.pos)}</td><td class="zh"><span>${esc(v.zh)}</span></td><td class="base">${v.base?"("+esc(v.base)+")":""}</td><td class="p">p.${v.p}</td></tr>`).join("");
+const stars=getStars();
+$("allTable").querySelector("tbody").innerHTML=VOCAB.map(v=>`<tr><td>${starBtn(v,stars)}</td><td><button class="say" data-say="${esc(v.en)}">🔊</button></td><td class="en">${esc(v.en)}</td><td class="pos">${esc(v.pos)}</td><td class="zh"><span>${esc(v.zh)}</span></td><td class="base">${v.base?"("+esc(v.base)+")":""}</td><td class="p">p.${v.p}</td></tr>`).join("");
 }
+function fillStars(){
+  const st=getStars();const list=VOCAB.filter(v=>st.has(v.en));
+  $("starCount").textContent=list.length?`(${list.length})`:"";$("scount").textContent=list.length;
+  $("starTable").querySelector("tbody").innerHTML=list.map(v=>`<tr><td>${starBtn(v,st)}</td><td><button class="say" data-say="${esc(v.en)}">🔊</button></td><td class="en">${esc(v.en)}</td><td class="pos">${esc(v.pos)}</td><td class="zh"><span>${esc(v.zh)}</span></td><td class="base">${v.base?"("+esc(v.base)+")":""}</td><td class="p">p.${v.p}</td></tr>`).join("");
+  $("starTable").hidden=!list.length;$("starEmpty").hidden=!!list.length;$("playStar").disabled=!list.length;
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".star");if(!b)return;
+  const en=b.dataset.star,st=getStars();st.has(en)?st.delete(en):st.add(en);setStars(st);
+  document.querySelectorAll(".star").forEach(x=>{if(x.dataset.star===en){x.classList.toggle("on",st.has(en));x.textContent=st.has(en)?"★":"☆";}});
+  fillStars();});
+$("toggleZh2").onclick=()=>{const t=$("starTable");t.classList.toggle("hide-zh");$("toggleZh2").textContent=t.classList.contains("hide-zh")?"👀 顯示中文":"🙈 遮住中文";};
+$("playStar").onclick=()=>playSeq([...$("starTable").querySelectorAll("tbody tr")],tr=>tr.querySelector(".en").textContent);
+$("stop3").onclick=stopAll;
 $("toggleZh").onclick=()=>{const t=$("allTable");t.classList.toggle("hide-zh");$("toggleZh").textContent=t.classList.contains("hide-zh")?"👀 顯示中文":"🙈 遮住中文";};
 $("playAll").onclick=()=>playSeq([...$("allTable").querySelectorAll("tbody tr")],tr=>tr.querySelector(".en").textContent);
-const showTab=r=>{stopAll();$("readView").hidden=!r;$("vocabView").hidden=r;$("tabRead").classList.toggle("on",r);$("tabVocab").classList.toggle("on",!r);};
-$("tabRead").onclick=()=>showTab(true);$("tabVocab").onclick=()=>showTab(false);
+const VIEWS={read:["readView","tabRead"],vocab:["vocabView","tabVocab"],star:["starView","tabStar"]};
+const showTab=r=>{stopAll();const name=r===true?"read":r===false?"vocab":r;
+  for(const[k,[v,t]]of Object.entries(VIEWS)){$(v).hidden=k!==name;$(t).classList.toggle("on",k===name);}
+  if(name==="star")fillStars();};
+$("tabRead").onclick=()=>showTab("read");$("tabVocab").onclick=()=>showTab("vocab");$("tabStar").onclick=()=>showTab("star");
 
 const LIBKEY=document.title;
 const firstImg=b=>{const n=(b.pages[0].imgs||[])[0];return n?((b.imgdata||{})[n]||n+".jpg"):"";};
