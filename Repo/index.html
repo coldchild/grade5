@@ -27,7 +27,14 @@
   section h2{font-size:18px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line);
     color:var(--accent);display:flex;align-items:baseline;gap:8px}
   section h2 small{color:var(--muted);font-weight:normal;font-size:13px}
-  h3.sub2{font-size:15px;margin:16px 0 8px;color:var(--ink);padding-left:8px;border-left:4px solid var(--accent)}
+  .rows{display:flex;flex-direction:column;gap:6px}
+  a.row{display:flex;align-items:center;gap:14px;padding:11px 16px;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;text-decoration:none;color:var(--ink);transition:.15s}
+  a.row:hover{border-color:var(--accent);background:var(--accent-soft)}
+  a.row .t{font-size:16px;font-weight:600;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  a.row .f{font-size:12px;color:var(--muted);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+  a.row .go{color:var(--muted);font-size:20px;line-height:1}
+  a.row:hover .go{color:var(--accent)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
   a.card{display:block;padding:16px 18px;background:var(--card);border:1px solid var(--line);
     border-radius:12px;text-decoration:none;color:var(--ink);transition:.15s}
@@ -60,12 +67,6 @@ const CONFIG = {
   SITE_TITLE: "五上學習",
   EXCLUDE: [/^index\.html$/i, /(^|\/)[._]/, /(^|\/)(assets|node_modules)\//i],  // 不要列出的檔案
   ROOT_GROUP: "首頁資料夾",  // 根目錄網頁的分組名稱
-  // 同一個科目資料夾裡再分小標題：[網址或檔名符合的規則, 小標題]，由上往下第一個符合的算；最後一條 /./ 是「其他」
-  SUBGROUPS: {
-    "英文": [[/raz/i, "RAZ"], [/./, "English code 5"]],
-  },
-  // 想自訂小標題順序可以在這裡列出，沒列到的排在後面
-  SUB_ORDER: ["English code 5", "RAZ"],
 };
 /* ============================================================ */
 
@@ -171,26 +172,16 @@ function render(){
     h.textContent = dir ? dir.replaceAll("/", " › ") : CONFIG.ROOT_GROUP;
     const small = document.createElement("small"); small.textContent = `${groups[dir].length} 頁`;
     h.appendChild(small); sec.appendChild(h);
-    const rules = CONFIG.SUBGROUPS[dir];
-    const subs = {};
+    const list = document.createElement("div"); list.className = "rows";
     for (const p of groups[dir].sort((a,b) => cmp(a.path, b.path))){
-      const name = rules ? (rules.find(([re]) => re.test(p.path))||[0,""])[1] : "";
-      (subs[name] ||= []).push(p);
+      const a = document.createElement("a");
+      a.className = "row"; a.href = encodeURI(p.path);
+      a.innerHTML = `<span class="t"></span><span class="f"></span><span class="go">›</span>`;
+      a.querySelector(".t").textContent = p.title || baseName(p.path);
+      a.querySelector(".f").textContent = p.path.includes("/") ? p.path.slice(p.path.indexOf("/")+1) : p.path;
+      list.appendChild(a);
     }
-    const order = k => { const i = CONFIG.SUB_ORDER.indexOf(k); return i < 0 ? 999 : i; };
-    for (const name of Object.keys(subs).sort((a,b) => order(a)-order(b) || cmp(a,b))){
-      if (name){ const h3 = document.createElement("h3"); h3.className = "sub2"; h3.textContent = name; sec.appendChild(h3); }
-      const grid = document.createElement("div"); grid.className = "grid";
-      for (const p of subs[name]){
-        const a = document.createElement("a");
-        a.className = "card"; a.href = encodeURI(p.path);
-        a.innerHTML = `<div class="t"></div><div class="f"></div>`;
-        a.querySelector(".t").textContent = p.title || baseName(p.path);
-        a.querySelector(".f").textContent = p.path;
-        grid.appendChild(a);
-      }
-      sec.appendChild(grid);
-    }
+    sec.appendChild(list);
     listEl.appendChild(sec);
   }
 }
