@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" data-look="sat"><head><meta charset="utf-8">
 <title>臺灣地形 3D 地圖</title>
-<meta name="claude:search" content="國小五年級社會的臺灣多元地形 3D 互動地圖，用真實高程和衛星影像做成。可以旋轉、縮放立體地形，切換衛星影像或課本分色，點選山脈、丘陵、台地、平原、盆地、河流與海域看名稱和位置，再做看位置選名稱、看名稱找位置、讀圖思考的測驗。畫面是深藍海面上的衛星影像立體臺灣，旁邊是白色面板。Taiwan landform 3D map and quiz.">
+<meta name="claude:search" content="國小五年級社會的臺灣多元地形 3D 互動地圖，用真實高程和衛星影像做成。可以移動、旋轉、縮放立體地形，切換衛星影像或課本分色，點選山脈、丘陵、台地、平原、盆地、河流與海域看名稱和位置。測驗把名稱遮住，滑鼠移到號碼上才出現。畫面是深藍海面上的衛星影像立體臺灣，旁邊是白色面板。Taiwan landform 3D map and flashcard-style quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -33,9 +33,7 @@ button:hover{border-color:var(--act)}
 .tag.sea span{background:none;border:0;color:light-dark(#23479a,#bcd3ff);font:700 19px "LXGW WenKai TC",serif;letter-spacing:.2em}
 .tag.sea::after{display:none}
 .tag{z-index:2}.tag.dot{z-index:1}.tag.dot span{display:none}
-.tag.on span{background:#12303d;color:#fff;font-size:17px;letter-spacing:0}.tag.on,.tag.ok,.tag.no{filter:none}.tag.on span{box-shadow:0 0 0 2px #fff}.tag.on{z-index:5}
-.tag.ok span{background:#1b7a3d;color:#fff;border-color:#1b7a3d;font-size:17px;letter-spacing:0}.tag.no span{background:#b3261e;color:#fff;border-color:#b3261e;letter-spacing:0;font-size:15px}.tag.ok,.tag.no{z-index:6}
-.tag.q span{top:-17px;transform:translate(-50%,0);width:34px;height:34px;padding:0;border-radius:50%;background:#fff;color:#c2410c;border:3px solid #c2410c;text-align:center;font:700 18px/28px "Noto Sans TC",sans-serif;letter-spacing:0}.tag.q::after{display:none}
+.tag.on span{background:#12303d;color:#fff;font-size:17px;letter-spacing:0}.tag.on span{box-shadow:0 0 0 2px #fff}.tag.on{z-index:5}
 .key{position:absolute;left:14px;top:14px;margin:0;padding:8px 12px;list-style:none;background:var(--panel);border-radius:10px;font-size:14px;line-height:1.75}
 .key i{display:inline-block;width:22px;height:13px;margin-right:8px;border-radius:2px;vertical-align:-1px}
 .tools{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
@@ -59,6 +57,8 @@ button:hover{border-color:var(--act)}
 .hand #zin{margin-top:10px;border-radius:10px 10px 0 0;font-size:20px}.hand #zout{border-radius:0 0 10px 10px;border-bottom-width:1px;font-size:20px}
 .hand button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act)}
 #wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:18px;padding:24px;pointer-events:none}
+.tag.h span{top:-14px;transform:translate(-50%,0);width:28px;height:28px;padding:0;border-radius:50%;background:#fff;color:#12303d;border:3px solid var(--c);text-align:center;font-size:14px;line-height:22px}.tag.h::after{display:none}
+.tag.h{z-index:2}.tag.s{z-index:4}.tag.s span{font-size:16px;box-shadow:0 1px 5px #06202c66}.tag.s.top{z-index:7}
 </style>
 <div class="app">
 <div class="map" id="map">
@@ -89,33 +89,21 @@ h1{font-size:32px}
 .list div button{text-align:left;padding:5px 12px}
 .list div button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);font-weight:700}
 .note{font-size:14px;color:var(--soft);margin:20px 0 0}
-fieldset{border:0;margin:0 0 20px;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
-.modes{display:grid;gap:7px}
-.modes button{text-align:left;padding:9px 14px;line-height:1.45}.modes b{display:block}.modes small{font-size:14px;color:var(--soft)}
-.modes button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);background:var(--fill)}
-.go{width:100%;min-height:52px;background:var(--act);color:var(--onact);border-color:var(--act);font-size:18px;font-weight:700}
-.bar{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft)}
-.bar button{padding:2px 10px;font-size:14px}
-.prog{height:8px;border-radius:8px;background:var(--fill);margin:8px 0 18px;overflow:hidden}.prog i{display:block;height:100%;background:var(--act);transition:width .3s}
-.ask{font-size:21px;line-height:1.45;font-weight:700;margin:0 0 14px}.ask .kai{display:block;font-size:34px;color:var(--act)}
-.opts{display:grid;gap:9px}
-.opts button{text-align:left;min-height:50px;font-size:18px;display:flex;gap:12px;align-items:center}
-.opts button span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fill);text-align:center;line-height:26px;font-size:15px;font-weight:700}
-.opts button:disabled{cursor:default;color:var(--ink)}
-.opts .r{background:var(--goodbg);border-color:var(--good);font-weight:700}.opts .w{background:var(--badbg);border-color:var(--bad)}
-.fb{margin:14px 0;padding:12px 16px;border-radius:12px}.fb b{font-size:19px;display:block}.fb.y{background:var(--goodbg)}.fb.y b{color:var(--good)}.fb.n{background:var(--badbg)}.fb.n b{color:var(--bad)}.fb p{margin:2px 0 0}
-.score{font:700 72px/1 "LXGW WenKai TC",serif;color:var(--act);margin:6px 0}.score small{font-size:26px;color:var(--soft)}
-.miss{list-style:none;margin:8px 0 18px;padding:0}.miss li{padding:10px 0;border-top:1px solid var(--line)}.miss button{padding:3px 12px;font-size:15px;margin-top:4px}
-.two{display:grid;gap:8px}
+/* 測驗：名稱先遮住 */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}.bar button{padding:4px 13px;font-size:15px}.bar span{margin-left:auto;font-size:15px;color:var(--soft)}
+#qlist button{display:flex;align-items:center;gap:8px;padding:5px 8px}
+#qlist .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;text-align:center;font-size:14px;line-height:26px;font-weight:700}
+#qlist .nm{flex:1;padding:0 6px;border:2px solid var(--bad);border-radius:4px;color:transparent;white-space:nowrap;user-select:none}
+#qlist .show .nm,#qlist button:focus-visible .nm{border:2px dashed var(--line);color:inherit}
 @media(max-width:860px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46%)}
 aside header{display:flex;align-items:center;gap:14px;padding:10px 16px 0}h1{font-size:21px;flex:1}.tabs{margin:0;padding:3px;flex:none}.tabs button{padding:4px 12px}
 .body{padding:12px 16px 20px}.key{padding:4px 9px;font-size:13px;line-height:1.6;left:8px;top:8px}.key i{width:14px;height:10px;margin-right:6px}
 .tools{left:8px;right:8px;bottom:8px;gap:6px}.tools button,.tools label{padding:2px 9px;font-size:14px}.tools input{width:58px}#exv{min-width:2.6em}
 #north{right:8px;top:8px}.tag span{font-size:13px;padding:0 5px}.tag.sea span{font-size:15px}
-.card{min-height:0;padding:12px 14px;margin-bottom:14px}.card h2{font-size:24px}.opts{grid-template-columns:1fr 1fr}.opts button{font-size:16px;padding:5px 10px;gap:8px}.ask{font-size:18px;margin-bottom:10px}.ask .kai{display:inline;font-size:26px;margin-right:4px}.prog{margin:6px 0 10px}
+.card{min-height:0;padding:12px 14px;margin-bottom:14px}.card h2{font-size:24px}
 }
-@media(max-width:560px){#hbtn{right:auto;left:8px;top:auto;bottom:62px;padding:4px 10px;font-size:14px}#help{right:62px;left:8px;top:8px;width:auto;max-height:calc(100% - 122px);padding:10px 14px}#help h2{font-size:18px}#help dl{font-size:14px;gap:5px 10px;margin:6px 0 8px}#hok{display:none}.hand{right:8px;top:62px;width:46px}.hand .z{display:none}.tools label{position:absolute;right:0;bottom:58px;flex-direction:column;padding:8px 4px;gap:2px;width:48px}.tools input{writing-mode:vertical-lr;direction:rtl;width:30px;height:84px}#exv{min-width:0}.tag.q span{width:26px;height:26px;top:-13px;font-size:15px;line-height:20px}}
+@media(max-width:560px){#hbtn{right:auto;left:8px;top:auto;bottom:62px;padding:4px 10px;font-size:14px}#help{right:62px;left:8px;top:8px;width:auto;max-height:calc(100% - 122px);padding:10px 14px}#help h2{font-size:18px}#help dl{font-size:14px;gap:5px 10px;margin:6px 0 8px}#hok{display:none}.hand{right:8px;top:62px;width:46px}.hand .z{display:none}.tools label{position:absolute;right:0;bottom:58px;flex-direction:column;padding:8px 4px;gap:2px;width:48px}.tools input{writing-mode:vertical-lr;direction:rtl;width:30px;height:84px}#exv{min-width:0}.tag.h span{width:22px;height:22px;top:-11px;font-size:12px;line-height:18px;border-width:2px}.tag.s span{font-size:15px}}
 @media(max-width:560px) and (max-height:760px){.tools input{height:44px}.tools label{padding:4px;gap:0}}
 @media(max-width:480px){h1{font-size:18px}.tools button,.tools label{padding:2px 8px}#vtilt{order:0}}
 </style>
@@ -128,7 +116,12 @@ aside header{display:flex;align-items:center;gap:14px;padding:10px 16px 0}h1{fon
 <p class="note">山的高低是真實測量資料。為了看清楚起伏，畫面預設把高度放大 4 倍，拉到「1 倍」就是實際比例。地形分類和地名取自課本第 93 頁的臺灣多元地形圖，套疊到真實地形時邊界略有調整。山脈亮出的是大致範圍。</p>
 <p class="note">資料來源：高程 Copernicus DEM GLO-30，© DLR e.V. 2010–2014、© Airbus Defence and Space GmbH 2014–2018，由歐盟與 ESA 透過 Copernicus 提供；衛星影像 © ESA WorldCover project，內含經 ESA WorldCover consortium 處理的 Copernicus Sentinel 資料（2021，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，已調色並加上陰影）；河道 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>。</p>
 </div>
-<div class="body" id="quiz" hidden></div>
+<div class="body" id="quiz" hidden>
+<div class="card" aria-live="polite"><h2 id="qname">猜猜這是哪裡</h2><p class="kind" id="qkind">先看地圖上的號碼，想一想名稱</p><p id="qtext">滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。</p></div>
+<div class="chips" id="qcats"></div>
+<div class="bar"><button id="qall">全部顯示</button><button id="qnone">全部遮住</button><span id="qcount"></span></div>
+<div class="list" id="qlist"></div>
+</div>
 </aside>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -177,28 +170,6 @@ const F=[
 ['taiping','太平洋','sea',870,660,'位在臺灣東邊。'],
 ['bashi','巴士海峽','sea',450,1212,'位在臺灣南邊。']
 ].map(([id,name,cat,,,text])=>({id,name,cat,x:D.pos[id][0],y:D.pos[id][1],text})),by=Object.fromEntries(F.map(f=>[f.id,f]));
-// 讀圖思考：[題目, 正確, 錯誤選項, 說明, 亮出的地名]
-const THINK=[
-['看圖例的顏色，臺灣分布面積最廣的是哪一種地形？','山地',['平原','丘陵','台地'],'橘色的山地占了地圖上一半以上的面積。',['zhongyang']],
-['花東縱谷平原夾在哪兩座山脈中間？','中央山脈和海岸山脈',['雪山山脈和中央山脈','玉山山脈和阿里山山脈','雪山山脈和玉山山脈'],'西側是中央山脈，東側是海岸山脈。',['huadong','zhongyang','haian']],
-['五條山脈中，哪一條的位置最靠東邊？','海岸山脈',['中央山脈','阿里山山脈','玉山山脈'],'海岸山脈緊鄰太平洋。',['haian']],
-['五條山脈中，哪一條縱貫南北、最長？','中央山脈',['雪山山脈','玉山山脈','海岸山脈'],'中央山脈從宜蘭南邊延伸到臺灣南端。',['zhongyang']],
-['五條山脈中，哪一條的位置最北？','雪山山脈',['阿里山山脈','海岸山脈','玉山山脈'],'雪山山脈從臺灣東北角往西南延伸。',['xueshan']],
-['由西到東，南部三條山脈的排列順序是？','阿里山、玉山、中央',['玉山、阿里山、中央','中央、玉山、阿里山','阿里山、中央、玉山'],'最西邊是阿里山山脈，中間是玉山山脈，東邊是中央山脈。',['alishan','yushan','zhongyang']],
-['哪一條溪流過宜蘭平原？','蘭陽溪',['立霧溪','大甲溪','秀姑巒溪'],'蘭陽溪流過宜蘭平原，注入太平洋。',['lanyang','yilan']],
-['哪一條溪切過海岸山脈，注入太平洋？','秀姑巒溪',['高屏溪','濁水溪','蘭陽溪'],'秀姑巒溪從花東縱谷切過海岸山脈出海。',['xiuguluan','haian']],
-['彰化平原和嘉南平原之間，大約以哪一條溪為界？','濁水溪',['大甲溪','高屏溪','淡水河'],'濁水溪北岸是彰化平原，南岸是嘉南平原。',['zhuoshui','changhua','jianan']],
-['哪一個盆地位在臺灣中部，四周被山地包圍？','埔里盆地',['臺北盆地','臺中盆地','泰源盆地'],'埔里盆地周圍都是橘色的山地。',['puli']],
-['臺灣面積較大的平原，多分布在哪裡？','西部沿海',['中央山脈上','東北角','東部海岸'],'嘉南、彰化、屏東等平原都在西半部。',['jianan','changhua','pingtung']],
-['臺中盆地的西側有哪兩座台地？','大肚台地和八卦台地',['林口台地和桃園台地','桃園台地和大肚台地','林口台地和八卦台地'],'北邊是大肚台地，南邊是八卦台地。',['taichung','dadu','bagua']],
-['哪一條河流過臺北盆地？','淡水河',['大甲溪','蘭陽溪','立霧溪'],'淡水河流過臺北盆地後出海。',['tamsui','taipei']],
-['哪一條溪流過屏東平原？','高屏溪',['濁水溪','秀姑巒溪','大甲溪'],'高屏溪從屏東平原西側流向大海。',['gaoping','pingtung']],
-['臺灣的東邊是哪一片海域？','太平洋',['臺灣海峽','巴士海峽','東海'],'東邊是太平洋，西邊是臺灣海峽。',['taiping']],
-['臺灣的南邊是哪一片海域？','巴士海峽',['臺灣海峽','東海','太平洋'],'巴士海峽在臺灣的南邊。',['bashi']],
-['「地勢較高、頂部平坦」說的是哪一種地形？','台地',['盆地','平原','山地'],'例如林口台地、桃園台地。',['linkou','taoyuan']],
-['五條山脈中，哪一條擁有臺灣最高峰？','玉山山脈',['中央山脈','雪山山脈','阿里山山脈'],'玉山主峰 3,952 公尺，是臺灣最高峰。',['yushan']],
-['「四周高、中間低平」說的是哪一種地形？','盆地',['台地','丘陵','平原'],'例如臺北盆地、埔里盆地。',['taipei','puli']]
-];
 const COL=[[249,160,92],[177,206,140],[244,204,92],[121,189,124],[243,230,180]];
 const un=(r,n)=>{const a=new Uint8Array(n);let p=0;for(let i=0;i<r.length;i+=2){a.fill(r[i],p,p+r[i+1]);p+=r[i+1]}return a};
 const GW=D.mw,GH=D.mh,types=un(D.types,GW*GH),regs=un(D.regions,GW*GH),land=un(D.land,GW*GH),keep=un(D.keep,GW*GH);
@@ -216,8 +187,7 @@ const small=fn=>{const c=document.createElement('canvas');c.width=GW;c.height=GH
 const baseC=small(i=>[...COL[types[i]],255]),img={};
 const over=c=>cx.drawImage(c,-2*TS,-2*TS,cv.width,cv.height);
 const stroke=(ls,w,c)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineJoin=cx.lineCap='round';for(const l of ls){cx.beginPath();l.forEach(([x,y],i)=>cx[i?'lineTo':'moveTo']((x-D.x0)*TS,(y-D.y0)*TS));cx.stroke()}};
-let force=false; // 問圖例顏色的題目固定用課本分色
-const sat=()=>look==='sat'&&!force&&img.sat;
+const sat=()=>look==='sat'&&img.sat;
 function paint(ids=[]){
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
  if(sat())cx.drawImage(img.sat,0,0,cv.width,cv.height);
@@ -233,7 +203,6 @@ function paint(ids=[]){
 }
 function setLook(l){look=l;$('lsat').setAttribute('aria-pressed',l==='sat');$('lmap').setAttribute('aria-pressed',l==='map');applyLook()}
 function applyLook(){document.documentElement.dataset.look=sat()?'sat':'map';theme()}
-const setForce=f=>{if(f!==force){force=f;applyLook()}};
 // ---------- 3D
 const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.fillStyle=c;g.fillRect(0,0,1,1);const p=g.getImageData(0,0,1,1).data;return new THREE.Color(p[0]/255,p[1]/255,p[2]/255)};
 let seaM;
@@ -280,20 +249,22 @@ function loop(now){requestAnimationFrame(loop);
  $('needle').style.transform=`rotate(${ctl.getAzimuthalAngle()}rad)`}
 // ---------- 地名標籤
 const T={};for(const f of F){const b=document.createElement('button');b.type='button';b.className='tag';b.tabIndex=-1;b.style.setProperty('--c',CAT[f.cat][1]);b.append(document.createElement('span'));b.onclick=()=>hit(f.id);tags.append(b);T[f.id]=b}
-let show={},shown=[]; // show[id] = 樣式：n 一般 / on / ok / no / q
+let show={},shown=[]; // show[id] = 樣式：n 一般 / on 選取 / h 只有號碼 / s 顯示名稱
 const v3=window.THREE&&new THREE.Vector3(),pr={mt:3,sea:4,plain:2,basin:2,plat:1,hill:1,river:0};
-function setTags(s){show=s;for(const f of F){const b=T[f.id],m=s[f.id];b.hidden=!m;if(!m)continue;b.className='tag '+m+(f.cat==='sea'?' sea':'');b.tabIndex=m==='q'?0:-1;b.firstChild.textContent=m==='q'?'?':f.name;b.setAttribute('aria-label',m==='q'?'地圖上的一個位置':f.name)}dirty=true}
+function setTags(s,no={}){show=s;for(const f of F){const b=T[f.id],m=s[f.id];b.hidden=!m;if(!m)continue;const q=m==='h'||m==='s';b.className='tag '+m+(f.cat==='sea'&&!q?' sea':'')+(q&&hov===f.id?' top':'');b.firstChild.textContent=m==='h'?no[f.id]:f.name;b.setAttribute('aria-label',m==='h'?no[f.id]+' 號，名稱遮住':f.name)}dirty=true}
 function place(){const w=map.clientWidth,h=map.clientHeight,box=[];shown=[];
  const fs=F.filter(f=>show[f.id]).sort((a,b)=>(show[b.id]!=='n')-(show[a.id]!=='n')||pr[b.cat]-pr[a.cat]);
  const small=w<520;
  for(const f of fs){const m=show[f.id],b=T[f.id];v3.set(wx(f.x),hAt(f.x,f.y)*M2*exag+.02,wz(f.y)).project(cam);const x=(v3.x+1)*w/2,y=(1-v3.y)*h/2;b.style.transform=`translate(${x}px,${y}px)`;
-  const s=m!=='n',cw=(s?17:f.cat==='sea'?(small?18:23):small?13:14)*f.name.length/2+(small?5:8),q=m==='q';
-  const r=q?[x-20,y-20,x+20,y+20]:[x-cw,y-34,x+cw,y+4];
+  const s=m!=='n',cw=(s?17:f.cat==='sea'?(small?18:23):small?13:14)*f.name.length/2+(small?5:8),q=m==='h'||m==='s';
+  const r=m==='h'?[x-14,y-14,x+14,y+14]:[x-cw,y-34,x+cw,y+4];
   const over=!q&&!s&&box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]);
   if(m==='n')b.classList.toggle('dot',over);if(!over)box.push(r);shown.push({id:f.id,x,y,r:over?[x-9,y-9,x+9,y+9]:r,q})}}
 const ray=window.THREE&&new THREE.Raycaster();
+function pin(px,py,max){let b=null,m=max;for(const s of shown){const d=Math.hypot(px-s.x,py-s.y);if(d<m){m=d;b=s.id}}return b}
 function pick(px,py){
- let best=null,bd=1e9;for(const s of shown){const d=s.q?Math.hypot(px-s.x,py-s.y):(px>=s.r[0]-3&&px<=s.r[2]+3&&py>=s.r[1]-3&&py<=s.r[3]+3?Math.hypot(px-(s.r[0]+s.r[2])/2,py-(s.r[1]+s.r[3])/2)/9:1e9);if(d<bd){bd=d;best=s}}
+ if(tab==='quiz'){const i=pin(px,py,26);if(i)return{id:i};const s=shown.find(s=>show[s.id]==='s'&&px>=s.r[0]&&px<=s.r[2]&&py>=s.r[1]&&py<=s.r[3]);if(s)return{id:s.id}}
+ let best=null,bd=1e9;for(const s of shown){const d=(px>=s.r[0]-3&&px<=s.r[2]+3&&py>=s.r[1]-3&&py<=s.r[3]+3?Math.hypot(px-(s.r[0]+s.r[2])/2,py-(s.r[1]+s.r[3])/2)/9:1e9);if(d<bd){bd=d;best=s}}
  if(best&&bd<30)return{id:best.id};
  ray.setFromCamera(new THREE.Vector2(px/map.clientWidth*2-1,1-py/map.clientHeight*2),cam);// 沿視線一步步找和地面的交點
  const o=ray.ray.origin,d=ray.ray.direction,top=4000*M2*exag;if(d.y>=0)return{};
@@ -315,53 +286,31 @@ const TD=[['山地','高度較高、坡度較陡的地形。'],['丘陵','高度
 const elev=h=>h==null?'':`你點的地方大約海拔 ${h<100?Math.round(h/5)*5:(Math.round(h/10)*10).toLocaleString('en-US')} 公尺。`;
 function hit(id,type,h){
  if(tab==='learn'){if(id){if(sel!==id)pickName(id);if(h!=null)card(by[id].name,CAT[by[id].cat][0],by[id].text+elev(h))}else if(type!=null){sel=null;learn();card(TD[type][0],'這一塊在課本地圖上沒有標名稱',TD[type][1]+elev(h))}return}
- if(Q&&Q.on&&!Q.done){const q=Q.list[Q.i];if(q.k==='find'&&id&&by[id].cat===by[q.id].cat)answer(id)}}
-// ---------- 測驗
-const MODES={mix:['綜合測驗','三種題型混合'],name:['看位置，選名稱','地圖亮出一個地方，選出它的名字'],find:['看名稱，找位置','在地圖上點出正確的「?」'],think:['讀圖思考','比較位置、形狀和分布']};
-let set={mode:'mix',cats:Object.keys(CAT),n:10},Q=null,best={};
-try{const o=JSON.parse(localStorage.getItem('tw-terrain')||'{}');if(o.set&&MODES[o.set.mode]&&o.set.cats?.length)set={mode:o.set.mode,cats:o.set.cats.filter(c=>CAT[c]),n:+o.set.n||10};best=o.best||{}}catch(e){}
-const save=()=>{try{localStorage.setItem('tw-terrain',JSON.stringify({set,best}))}catch(e){}};
-const mixup=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const near=f=>mixup(F.filter(g=>g.cat===f.cat&&g!==f)).slice(0,3).map(g=>g.id);
-const mk=(k,x)=>k==='think'?{k,t:x,o:mixup([THINK[x][1],...THINK[x][2]])}:{k,id:x,o:k==='name'?mixup([x,...near(by[x])]):null};
-function build(){const pool=mixup(F.filter(f=>set.cats.includes(f.cat))).map(f=>f.id),th=mixup(THINK.map((_,i)=>i)),m=set.mode;let l;
- if(m==='think')l=th.map(i=>mk('think',i));
- else if(m==='mix'){l=[];const n=set.n;let a=0,b=0;for(let i=0;i<n;i++){if(i%3===2&&b<th.length||a>=pool.length){if(b>=th.length)break;l.push(mk('think',th[b++]))}else l.push(mk(i%3?'find':'name',pool[a++]))}}
- else l=pool.map(i=>mk(m,i));
- return l.slice(0,set.n)}
-function setup(){Q=null;setForce(false);lit=[];paint();const s={};setTags(s);
- $('quiz').innerHTML=`<fieldset><legend>題型</legend><div class="modes">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${set.mode===k}"><b>${v[0]}</b><small>${v[1]}${best[k]!=null?`，最佳 ${+best[k]} 分`:''}</small></button>`).join('')}</div></fieldset>
- ${set.mode==='think'?'':`<fieldset><legend>要考的範圍</legend><div class="chips">${Object.entries(CAT).map(([k,v])=>`<button data-c="${k}" aria-pressed="${set.cats.includes(k)}">${v[0]}</button>`).join('')}</div></fieldset>`}
- <fieldset><legend>題數</legend><div class="chips">${[5,10,20,99].map(n=>`<button data-n="${n}" aria-pressed="${set.n===n}">${n===99?'全部':n+' 題'}</button>`).join('')}</div></fieldset>
- <button class="go" data-a="go">開始測驗</button>`;$('quiz').scrollTop=0}
-function begin(list){Q={list,i:0,ok:0,miss:[],on:true,done:false,ans:null,retry:!!begin.retry};begin.retry=false;view(pol);ask()}
-function ask(){const q=Q.list[Q.i],f=by[q.id],n=Q.list.length;let h,s={};
- if(q.k==='name'){h=f.cat==='sea'?'地圖上「?」的位置是哪一片海域？':`地圖上亮出來的${CAT[f.cat][0]}叫什麼名字？`;lit=[q.id];s[q.id]='q'}
- else if(q.k==='find'){h=`<span class="kai">${f.name}</span>在哪裡？點地圖上的「?」`;lit=[];for(const g of F)if(g.cat===f.cat)s[g.id]='q'}
- else{h=THINK[q.t][0];lit=[]}
- setForce(q.k==='think'&&q.t===0);
- const right=q.k==='think'?THINK[q.t][1]:q.id,lab=o=>q.k==='think'?o:by[o].name;
- let fb='';
- if(Q.done){const y=Q.ans===right,tx=q.k==='think'?THINK[q.t][3]:f.text;fb=`<div class="fb ${y?'y':'n'}" role="status"><b>${y?'答對了！':q.k==='find'?`你點的是${lab(Q.ans)}`:`正確答案是${lab(right)}`}</b><p>${!y&&q.k==='find'?`${f.name}在綠色標籤的位置。`:''}${tx}</p></div><button class="go" data-a="next" id="next">${Q.i+1<n?'下一題':'看結果'}</button>`;
-  s={};if(q.k==='think'){lit=THINK[q.t][4];lit.forEach(i=>s[i]='ok')}else{lit=[q.id];if(!y&&by[Q.ans])s[Q.ans]='no';s[q.id]='ok'}}
- $('quiz').innerHTML=`<div class="bar"><span>第 ${Q.i+1} 題，共 ${n} 題　答對 ${Q.ok} 題</span><button data-a="quit">結束</button></div><div class="prog"><i style="width:${(Q.i+(Q.done?1:0))/n*100}%"></i></div><p class="ask">${h}</p>${q.o&&!(Q.done&&q.k==='find')?`<div class="opts">${q.o.map((o,i)=>`<button data-o="${i}" ${Q.done?'disabled':''} class="${Q.done?(o===right?'r':o===Q.ans?'w':''):''}"><span>${i+1}</span>${lab(o)}</button>`).join('')}</div>`:''}${fb}`;
- setTags(s);paint(lit);
- if(Q.done){const b=$('next');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}else $('quiz').scrollTop=0}
-function answer(a){if(!Q||!Q.on||Q.done)return;const q=Q.list[Q.i],r=q.k==='think'?THINK[q.t][1]:q.id;Q.ans=a;Q.done=true;if(a===r)Q.ok++;else Q.miss.push(Q.i);ask()}
-function next(){Q.i++;Q.done=false;Q.ans=null;if(Q.i<Q.list.length)ask();else end()}
-function end(){Q.on=false;setForce(false);const n=Q.list.length,p=Math.round(Q.ok/n*100);if(!Q.retry&&n>=5&&!(best[set.mode]>=p)){best[set.mode]=p;save()}
- lit=[];const s={};Q.miss.forEach(i=>{const q=Q.list[i];if(q.id)s[q.id]='n'});setTags(s);paint();
- $('quiz').innerHTML=`<h2>${p===100?'全部答對！':p>=80?'對地圖很熟了':p>=60?'再練一次會更熟':'先回地圖看看，再來挑戰'}</h2><p class="score">${p}<small> 分</small></p><p>${n} 題答對 ${Q.ok} 題</p>
- ${Q.miss.length?`<h3>要再複習的</h3><ul class="miss">${Q.miss.map(i=>{const q=Q.list[i],t=q.k==='think';return`<li>${t?`${THINK[q.t][0]}<br><b>${THINK[q.t][1]}</b>。${THINK[q.t][3]}`:`<b>${by[q.id].name}</b>：${by[q.id].text}<br><button data-s="${q.id}">在地圖上看</button>`}</li>`}).join('')}</ul>`:''}
- <div class="two">${Q.miss.length?'<button class="go" data-a="again">只練答錯的題目</button>':''}<button data-a="go">同樣設定再考一次</button><button data-a="setup">換題型或範圍</button></div>`;$('quiz').scrollTop=0}
-$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.m){set.mode=d.m;save();setup()}else if(d.n){set.n=+d.n;save();setup()}
- else if(d.c){const h=set.cats.includes(d.c);if(h&&set.cats.length===1)return;set.cats=h?set.cats.filter(c=>c!==d.c):[...set.cats,d.c];save();const t=$('quiz').scrollTop;setup();$('quiz').scrollTop=t}
- else if(d.o)answer(Q.list[Q.i].o[+d.o]);else if(d.s){lit=[d.s];setTags({[d.s]:'on'});paint(lit)}
- else if(d.a==='go')begin(build());else if(d.a==='next')next();else if(d.a==='setup'||d.a==='quit')setup();
- else if(d.a==='again'){begin.retry=true;begin(mixup(Q.miss.map(i=>Q.list[i])).map(q=>mk(q.k,q.k==='think'?q.t:q.id)))}};
-addEventListener('keydown',e=>{if(tab==='quiz'&&Q&&Q.on&&!Q.done&&/^[1-4]$/.test(e.key)){const o=Q.list[Q.i].o;if(o)answer(o[e.key-1])}});
-function go(t){tab=t;$('tlearn').setAttribute('aria-selected',t==='learn');$('tquiz').setAttribute('aria-selected',t==='quiz');$('learn').hidden=t!=='learn';$('quiz').hidden=t!=='quiz';if(t==='learn'){setForce(false);learn()}else if(!Q)setup();else if(Q.on)ask();else end()}
+ if(id)flip(id)}
+// ---------- 測驗：分類和「認識」相同，名稱先遮住，滑鼠移過去才出現
+let qcat='all',open=new Set(),hov=null,qsel=null;
+const inCat=()=>F.filter(f=>qcat==='all'||f.cat===qcat);
+$('qcats').innerHTML=$('cats').innerHTML;
+$('qcats').onclick=e=>{const k=e.target.dataset.k;if(k){qcat=k;qsel=hov=null;quiz();$('quiz').scrollTop=0}};
+function quiz(){ // 重畫清單
+ for(const b of $('qcats').children)b.setAttribute('aria-pressed',b.dataset.k===qcat);
+ let n=0;$('qlist').innerHTML=Object.entries(CAT).filter(([k])=>qcat==='all'||qcat===k).map(([k,v])=>{const a=F.filter(f=>f.cat===k);return`<h3><i style="background:${v[1]}"></i>${v[0]}（${a.length}）</h3><div style="--c:${v[1]}">${a.map(f=>`<button data-i="${f.id}"><span class="no">${++n}</span><span class="nm">${f.name}</span></button>`).join('')}</div>`}).join('');
+ lit=qsel?[qsel]:[];if(ren)paint(lit);qshow()}
+function qshow(){ // 更新哪些名稱看得見
+ const s={},no={};inCat().forEach((f,i)=>{no[f.id]=i+1;s[f.id]=open.has(f.id)||hov===f.id?'s':'h'});setTags(s,no);
+ for(const b of $('qlist').querySelectorAll('button')){const i=b.dataset.i,v=s[i]==='s';b.classList.toggle('show',v);b.setAttribute('aria-pressed',qsel===i);b.setAttribute('aria-label',v?`${no[i]} 號，${by[i].name}`:`${no[i]} 號，名稱遮住`)}
+ const a=inCat();$('qcount').textContent=`已打開 ${a.filter(f=>open.has(f.id)).length} / ${a.length} 個`;
+ const f=by[qsel];$('qname').textContent=f?f.name:'猜猜這是哪裡';$('qkind').textContent=f?CAT[f.cat][0]:'先看地圖上的號碼，想一想名稱';$('qtext').textContent=f?f.text:'滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。'}
+function hover(i){if(i!==hov){hov=i;qshow()}}
+function flip(i){ // 點一下打開並亮出範圍，再點一下遮回去
+ if(!show[i])return;if(open.has(i)){open.delete(i);hov=null;if(qsel===i)qsel=null}else{open.add(i);qsel=i}
+ lit=qsel?[qsel]:[];paint(lit);qshow()}
+$('qlist').onclick=e=>{const b=e.target.closest('button');if(b)flip(b.dataset.i)};
+$('qlist').onpointerover=e=>{if(e.pointerType==='mouse')hover(e.target.closest('button')?.dataset.i||null)};
+$('qlist').onpointerleave=()=>hover(null);
+$('qall').onclick=()=>{for(const f of inCat())open.add(f.id);qshow()};
+$('qnone').onclick=()=>{for(const f of inCat())open.delete(f.id);qsel=hov=null;lit=[];paint();qshow()};
+function go(t){tab=t;hov=null;$('tlearn').setAttribute('aria-selected',t==='learn');$('tquiz').setAttribute('aria-selected',t==='quiz');$('learn').hidden=t!=='learn';$('quiz').hidden=t!=='quiz';t==='learn'?learn():quiz()}
 $('tlearn').onclick=()=>go('learn');$('tquiz').onclick=()=>go('quiz');
 // ---------- 操作說明（可收折）
 $('how').innerHTML=[['移動','按住左鍵拖曳，手機或平板用一根手指拖。點一下地圖後，也可以用鍵盤的方向鍵。'],['旋轉','按右上角的「旋轉」再拖曳，要移動時按「移動」切回來。用滑鼠的話，按住右鍵拖曳也能旋轉，不必切換。'],['縮放','滾動滾輪或用兩指開合。電腦上也可以按「＋」「－」。'],['回到全圖','按「斜看」或「正上方」，臺灣就會回到畫面中央。']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -385,6 +334,8 @@ async function start(d){
  el.addEventListener('pointerdown',e=>{if(!$('help').hidden)help(false,true);dn=dn||e.isPrimary===false?null:[e.clientX,e.clientY]});
  el.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<7){const r=el.getBoundingClientRect(),p=pick(e.clientX-r.left,e.clientY-r.top);hit(p.id,p.type,p.h)}dn=null});
  el.addEventListener('pointercancel',()=>dn=null);
+ el.addEventListener('pointermove',e=>{if(tab!=='quiz'||e.pointerType!=='mouse'||e.buttons)return;const r=el.getBoundingClientRect(),i=pin(e.clientX-r.left,e.clientY-r.top,18);hover(i);el.style.cursor=i?'pointer':''});
+ el.addEventListener('pointerleave',()=>{if(tab==='quiz')hover(null)});
  $('exag').oninput=()=>{exag=+$('exag').value;$('exv').textContent=exag+' 倍';dirty=true};
  $('dmove').onclick=()=>dragMode('move');$('dturn').onclick=()=>dragMode('turn');$('zin').onclick=()=>nudge(0,0,.72);$('zout').onclick=()=>nudge(0,0,1.38);
  addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m&&!e.target.closest('input,aside')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();nudge(...m)}});
@@ -392,8 +343,8 @@ async function start(d){
  $('vtop').onclick=()=>view(pol=0);$('vtilt').onclick=()=>view(pol=.62);$('vlow').onclick=()=>view(pol=1.3);$('north').onclick=()=>view(pol);
  const ro=new ResizeObserver(size);ro.observe(map);size();
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- if(d&&d.Q)Q=d.Q;go(d&&d.tab==='quiz'?'quiz':'learn');applyLook();requestAnimationFrame(loop)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,Q}));
+ if(d&&Array.isArray(d.open)){open=new Set(d.open.filter(i=>by[i]));if(d.qcat==='all'||CAT[d.qcat])qcat=d.qcat}go(d&&d.tab==='quiz'?'quiz':'learn');applyLook();requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,open:[...open],qcat}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
