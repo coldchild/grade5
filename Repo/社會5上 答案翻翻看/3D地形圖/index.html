@@ -95,6 +95,22 @@ h1{font-size:32px}
 #qlist .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;text-align:center;font-size:14px;line-height:26px;font-weight:700}
 #qlist .nm{flex:1;padding:0 6px;border:2px solid var(--bad);border-radius:4px;color:transparent;white-space:nowrap;user-select:none}
 #qlist .show .nm,#qlist button:focus-visible .nm{border:2px dashed var(--line);color:inherit}
+#qlist .row{display:flex;gap:4px;min-width:0}#qlist .row .q{flex:1;min-width:0}
+#qlist .nm{overflow:hidden;text-overflow:clip}
+#qlist .wn{flex:none;font-size:12px;font-weight:700;color:var(--bad)}
+#qlist .star{flex:none;width:34px;justify-content:center;padding:0;font-size:19px;color:#b9b9b9}
+#qlist .star[aria-pressed=true]{color:#e6a700;border-color:#e6a700}
+#qcats button.ex{border-style:dashed}
+.grade{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.grade button{padding:4px 14px;font-size:15px;font-weight:700}
+.grade .ok{border-color:#1a8a3a;color:#1a8a3a}.grade .ng{border-color:var(--bad);color:var(--bad)}
+.grade .st[aria-pressed=true]{color:#b07d00;border-color:#e6a700;background:#fff6d6}
+.grade small{align-self:center;color:var(--soft);font-size:14px}
+.empty{color:var(--soft);font-size:15px;margin:14px 0}
+#qlog{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+#qlog summary{cursor:pointer;font-weight:700;font-size:16px}
+#qlog table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+#qlog th,#qlog td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}#qlog td.n{color:var(--bad);font-weight:700}
+#qlog .tools2{display:flex;gap:8px;flex-wrap:wrap}#qlog .tools2 button{padding:3px 12px;font-size:14px}
 @media(max-width:860px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46%)}
 aside header{display:flex;align-items:center;gap:14px;padding:10px 16px 0}h1{font-size:21px;flex:1}.tabs{margin:0;padding:3px;flex:none}.tabs button{padding:4px 12px}
@@ -117,10 +133,12 @@ aside header{display:flex;align-items:center;gap:14px;padding:10px 16px 0}h1{fon
 <p class="note">資料來源：高程 Copernicus DEM GLO-30，© DLR e.V. 2010–2014、© Airbus Defence and Space GmbH 2014–2018，由歐盟與 ESA 透過 Copernicus 提供；衛星影像 © ESA WorldCover project，內含經 ESA WorldCover consortium 處理的 Copernicus Sentinel 資料（2021，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，已調色並加上陰影）；河道 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>。</p>
 </div>
 <div class="body" id="quiz" hidden>
-<div class="card" aria-live="polite"><h2 id="qname">猜猜這是哪裡</h2><p class="kind" id="qkind">先看地圖上的號碼，想一想名稱</p><p id="qtext">滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。</p></div>
+<div class="card" aria-live="polite"><h2 id="qname">猜猜這是哪裡</h2><p class="kind" id="qkind">先看地圖上的號碼，想一想名稱</p><p id="qtext">滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。</p>
+<div class="grade" id="qgrade" hidden><button class="ok" id="qok">✓ 我答對了</button><button class="ng" id="qng">✗ 我答錯了</button><button class="st" id="qst" aria-pressed="false">☆ 加星號</button><small id="qmsg"></small></div></div>
 <div class="chips" id="qcats"></div>
 <div class="bar"><button id="qall">全部顯示</button><button id="qnone">全部遮住</button><span id="qcount"></span></div>
 <div class="list" id="qlist"></div>
+<details id="qlog"><summary id="qlogt">錯題記錄</summary><div id="qlogb"></div></details>
 </div>
 </aside>
 </div>
@@ -289,24 +307,45 @@ function hit(id,type,h){
  if(id)flip(id)}
 // ---------- 測驗：分類和「認識」相同，名稱先遮住，滑鼠移過去才出現
 let qcat='all',open=new Set(),hov=null,qsel=null;
-const inCat=()=>F.filter(f=>qcat==='all'||f.cat===qcat);
-$('qcats').innerHTML=$('cats').innerHTML;
+// 星號與錯題記錄存在這台電腦的瀏覽器裡
+const SK='tw-terrain-quiz';let rec={star:[],log:{}};try{const o=JSON.parse(localStorage.getItem(SK));if(o&&typeof o==='object'){rec.star=(o.star||[]).filter(i=>by[i]);rec.log=o.log||{}}}catch(e){}
+const stars=new Set(rec.star);
+const save=()=>{rec.star=[...stars];try{localStorage.setItem(SK,JSON.stringify(rec))}catch(e){}};
+const wrongN=i=>rec.log[i]?.ng||0;
+const inCat=()=>F.filter(f=>qcat==='all'||f.cat===qcat||(qcat==='star'&&stars.has(f.id))||(qcat==='wrong'&&wrongN(f.id)>0));
+function qchips(){$('qcats').innerHTML=$('cats').innerHTML+`<button data-k="star" class="ex">★ 星號（${stars.size}）</button><button data-k="wrong" class="ex">✗ 錯過的（${F.filter(f=>wrongN(f.id)).length}）</button>`;for(const b of $('qcats').children)b.setAttribute('aria-pressed',b.dataset.k===qcat)}
+qchips();
 $('qcats').onclick=e=>{const k=e.target.dataset.k;if(k){qcat=k;qsel=hov=null;quiz();$('quiz').scrollTop=0}};
 function quiz(){ // 重畫清單
- for(const b of $('qcats').children)b.setAttribute('aria-pressed',b.dataset.k===qcat);
- let n=0;$('qlist').innerHTML=Object.entries(CAT).filter(([k])=>qcat==='all'||qcat===k).map(([k,v])=>{const a=F.filter(f=>f.cat===k);return`<h3><i style="background:${v[1]}"></i>${v[0]}（${a.length}）</h3><div style="--c:${v[1]}">${a.map(f=>`<button data-i="${f.id}"><span class="no">${++n}</span><span class="nm">${f.name}</span></button>`).join('')}</div>`}).join('');
- lit=qsel?[qsel]:[];if(ren)paint(lit);qshow()}
+ qchips();const ids=new Set(inCat().map(f=>f.id));
+ let n=0;$('qlist').innerHTML=Object.entries(CAT).map(([k,v])=>{const a=F.filter(f=>f.cat===k&&ids.has(f.id));if(!a.length)return'';return`<h3><i style="background:${v[1]}"></i>${v[0]}（${a.length}）</h3><div style="--c:${v[1]}">${a.map(f=>`<span class="row"><button class="q" data-i="${f.id}"><span class="no">${++n}</span><span class="nm">${f.name}</span>${wrongN(f.id)?`<span class="wn" title="錯過 ${wrongN(f.id)} 次">✗${wrongN(f.id)}</span>`:''}</button><button class="star" data-s="${f.id}" aria-pressed="${stars.has(f.id)}" aria-label="${stars.has(f.id)?'取消星號':'加星號'}">${stars.has(f.id)?'★':'☆'}</button></span>`).join('')}</div>`}).join('')
+  ||`<p class="empty">${qcat==='star'?'還沒有星號題。點名稱右邊的 ☆，或答錯時會自動加上星號。':'還沒有答錯的紀錄。'}</p>`;
+ lit=qsel?[qsel]:[];if(ren)paint(lit);qshow();qlog()}
+function qlog(){ // 錯題記錄表
+ const a=F.filter(f=>wrongN(f.id)).sort((x,y)=>wrongN(y.id)-wrongN(x.id));
+ $('qlogt').textContent=`錯題記錄（${a.length}）`;
+ $('qlogb').innerHTML=a.length?`<table><tr><th>名稱</th><th>錯</th><th>對</th><th>最近答錯</th></tr>${a.map(f=>{const r=rec.log[f.id];return`<tr><td>${stars.has(f.id)?'★ ':''}${f.name}</td><td class="n">${r.ng}</td><td>${r.ok||0}</td><td>${r.last||''}</td></tr>`}).join('')}</table><div class="tools2"><button id="qgo">只考錯過的</button><button id="qclr">清除錯題記錄</button></div>`:'<p class="empty">還沒有答錯的紀錄。打開名稱後按「✗ 我答錯了」就會記下來。</p>';
+ if(a.length){$('qgo').onclick=()=>{qcat='wrong';qsel=hov=null;quiz();$('quiz').scrollTop=0};
+  $('qclr').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){rec.log={};save();quiz()}else{b.dataset.sure=1;b.textContent='再按一次確定清除'}}}}
+function grade(ok){const i=qsel;if(!i)return;const r=rec.log[i]||(rec.log[i]={ng:0,ok:0});const d=new Date();
+ if(ok)r.ok=(r.ok||0)+1;else{r.ng++;r.last=`${d.getMonth()+1}/${d.getDate()}`;stars.add(i)}
+ if(!r.ng&&!ok)delete rec.log[i];save();
+ open.delete(i);qsel=hov=null;const top=$('quiz').scrollTop;quiz();$('quiz').scrollTop=top;
+ $('qmsg').textContent='';$('qtext').textContent=ok?`記下來了：${by[i].name} 答對。`:`記下來了：${by[i].name} 答錯，已加星號。`}
+function star(i){stars.has(i)?stars.delete(i):stars.add(i);save();const top=$('quiz').scrollTop;quiz();$('quiz').scrollTop=top}
+$('qok').onclick=()=>grade(true);$('qng').onclick=()=>grade(false);$('qst').onclick=()=>{if(qsel)star(qsel)};
 function qshow(){ // 更新哪些名稱看得見
  const s={},no={};inCat().forEach((f,i)=>{no[f.id]=i+1;s[f.id]=open.has(f.id)||hov===f.id?'s':'h'});setTags(s,no);
- for(const b of $('qlist').querySelectorAll('button')){const i=b.dataset.i,v=s[i]==='s';b.classList.toggle('show',v);b.setAttribute('aria-pressed',qsel===i);b.setAttribute('aria-label',v?`${no[i]} 號，${by[i].name}`:`${no[i]} 號，名稱遮住`)}
+ for(const b of $('qlist').querySelectorAll('button.q')){const i=b.dataset.i,v=s[i]==='s';b.classList.toggle('show',v);b.setAttribute('aria-pressed',qsel===i);b.setAttribute('aria-label',v?`${no[i]} 號，${by[i].name}`:`${no[i]} 號，名稱遮住`)}
  const a=inCat();$('qcount').textContent=`已打開 ${a.filter(f=>open.has(f.id)).length} / ${a.length} 個`;
- const f=by[qsel];$('qname').textContent=f?f.name:'猜猜這是哪裡';$('qkind').textContent=f?CAT[f.cat][0]:'先看地圖上的號碼，想一想名稱';$('qtext').textContent=f?f.text:'滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。'}
+ const f=by[qsel];$('qname').textContent=f?f.name:'猜猜這是哪裡';$('qkind').textContent=f?CAT[f.cat][0]:'先看地圖上的號碼，想一想名稱';$('qtext').textContent=f?f.text:'滑鼠移到號碼或紅框上，名稱就會出現。點一下可以讓名稱一直顯示，手機請用點的。';
+ $('qgrade').hidden=!f;if(f){const on=stars.has(f.id);$('qst').setAttribute('aria-pressed',on);$('qst').textContent=on?'★ 已加星號':'☆ 加星號';$('qmsg').textContent=wrongN(f.id)?`錯過 ${wrongN(f.id)} 次`:''}}
 function hover(i){if(i!==hov){hov=i;qshow()}}
 function flip(i){ // 點一下打開並亮出範圍，再點一下遮回去
  if(!show[i])return;if(open.has(i)){open.delete(i);hov=null;if(qsel===i)qsel=null}else{open.add(i);qsel=i}
  lit=qsel?[qsel]:[];paint(lit);qshow()}
-$('qlist').onclick=e=>{const b=e.target.closest('button');if(b)flip(b.dataset.i)};
-$('qlist').onpointerover=e=>{if(e.pointerType==='mouse')hover(e.target.closest('button')?.dataset.i||null)};
+$('qlist').onclick=e=>{const s=e.target.closest('button.star');if(s)return star(s.dataset.s);const b=e.target.closest('button.q');if(b)flip(b.dataset.i)};
+$('qlist').onpointerover=e=>{if(e.pointerType==='mouse')hover(e.target.closest('button.q')?.dataset.i||null)};
 $('qlist').onpointerleave=()=>hover(null);
 $('qall').onclick=()=>{for(const f of inCat())open.add(f.id);qshow()};
 $('qnone').onclick=()=>{for(const f of inCat())open.delete(f.id);qsel=hov=null;lit=[];paint();qshow()};
@@ -343,7 +382,7 @@ async function start(d){
  $('vtop').onclick=()=>view(pol=0);$('vtilt').onclick=()=>view(pol=.62);$('vlow').onclick=()=>view(pol=1.3);$('north').onclick=()=>view(pol);
  const ro=new ResizeObserver(size);ro.observe(map);size();
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- if(d&&Array.isArray(d.open)){open=new Set(d.open.filter(i=>by[i]));if(d.qcat==='all'||CAT[d.qcat])qcat=d.qcat}go(d&&d.tab==='quiz'?'quiz':'learn');applyLook();requestAnimationFrame(loop)}
+ if(d&&Array.isArray(d.open)){open=new Set(d.open.filter(i=>by[i]));if(d.qcat==='all'||d.qcat==='star'||d.qcat==='wrong'||CAT[d.qcat])qcat=d.qcat}go(d&&d.tab==='quiz'?'quiz':'learn');applyLook();requestAnimationFrame(loop)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,open:[...open],qcat}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
