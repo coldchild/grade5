@@ -9,7 +9,7 @@ main{flex:1;min-height:0;display:flex}
 aside{width:260px;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:10px;flex:none}
 aside button{width:100%;display:grid;grid-template-columns:42px 1fr;gap:8px;text-align:left;white-space:normal;padding:8px;margin-bottom:6px;align-items:center}
 aside b{font-size:18px;text-align:center}aside small{display:block;opacity:.75}aside .miss b{opacity:.4}
-#view{flex:1;overflow:auto;padding:12px;min-width:0}
+#view{flex:1;overflow:auto;padding:12px;min-width:0;scrollbar-gutter:stable;overflow-anchor:none}
 #sheet{position:relative;margin:auto;overflow:hidden;background:#fff;box-shadow:0 2px 12px #0003}
 #sheet img{display:block;position:absolute;top:0;height:100%;max-width:none}
 .hot{position:absolute;transform:translate(-50%,-50%);width:var(--h);height:var(--h);min-height:0;padding:0;border-radius:50%;border:2px solid var(--p);background:var(--y);font-weight:700;font-size:calc(var(--h)*.48);z-index:2}.hot::after{content:'';position:absolute;inset:-9px;border-radius:50%}
@@ -47,9 +47,11 @@ const PAGES=[{"h": "Movie magic", "pp": "56\u201357", "img": "data:image/jpeg;ba
 const $=i=>document.getElementById(i),au=$('au'),R=842/528.98;let s=0,half=0,single=innerWidth<800,z=1,cur=null,si=-1,one=false,sl=false,A=null,B=null;
 const get=n=>TRACKS.find(t=>t.n==n),fmt=x=>isFinite(x)?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'):'0:00';
 PAGES.forEach((p,i)=>$('go').add(new Option(`p.${p.pp} ${p.h}`,i)));
-function draw(){const v=$('view'),r=single?R/2:R,W=v.clientWidth-24,H=v.clientHeight-(single?24:72);let w=(single?Math.min(W,Math.max(H*r,560)):Math.min(W,H*r))*z;
+let SBW=-1;function sbw(){if(SBW<0){const d=document.createElement('div');d.style.cssText='position:absolute;top:-99px;width:80px;height:80px;overflow:scroll';document.body.append(d);SBW=d.offsetWidth-d.clientWidth;d.remove()}return SBW}
+const IMG=[];function pimg(i){if(!IMG[i]){const im=new Image;im.decoding='async';im.src=PAGES[i].img;im.alt=`課本 p.${PAGES[i].pp} ${PAGES[i].h}`;IMG[i]=im}return IMG[i]}
+function draw(){const v=$('view'),r=single?R/2:R,W=v.offsetWidth-24-sbw(),H=v.offsetHeight-(single?24:72)-sbw();let w=(single?Math.min(W,Math.max(H*r,560)):Math.min(W,H*r))*z;
  const sh=$('sheet');sh.style.width=w+'px';sh.style.height=w/r+'px';sh.innerHTML='';sh.style.setProperty('--h',Math.max(22,w*(single?.046:.023))+'px');
- const im=new Image;im.src=PAGES[s].img;im.alt=`課本 p.${PAGES[s].pp} ${PAGES[s].h}`;im.style.width=single?'200%':'100%';im.style.left=single&&half?'-100%':'0';sh.append(im);
+ const im=pimg(s);im.style.width=single?'200%':'100%';im.style.left=single&&half?'-100%':'0';sh.append(im);
  TRACKS.filter(t=>t.src&&t.s==s).forEach(t=>t.seg.forEach((g,i)=>g.r.forEach((q,k)=>{let[x,y,ww,h]=q;if(single){if((x+ww/2>=50)!=!!half)return;x=(x-half*50)*2;ww*=2}
   const b=document.createElement('button');b.className='sen';b.dataset.k=t.n+'-'+i;b.dataset.g=t.n+'-'+(i>=12&&t.n==41?i-8:i);b.style.cssText=`left:${x}%;top:${y}%;width:${ww}%;height:${h}%`;if(k||(t.n==41&&i>=12)){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}else b.setAttribute('aria-label',`Track ${t.n} 第 ${i+1} 句`);if(t.n==41&&i>=12)b.style.pointerEvents='none';b.onmouseenter=()=>document.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(e=>e.classList.add('hv'));b.onmouseleave=()=>document.querySelectorAll('.hv').forEach(e=>e.classList.remove('hv'));b.onclick=()=>say(t,i);sh.append(b)})));
  mark();vocab(w);
@@ -117,7 +119,10 @@ function play(t){if(!t.src){draw();$('lab').focus();return}
  load(t);clearAB();one=false;si=-1;seek(0);au.play();draw()}
 function mv(d){if(single){let k=s*2+half+d;if(k<0||k>=PAGES.length*2)return;s=k>>1;half=k&1}else{if(s+d<0||s+d>=PAGES.length)return;s+=d}draw();$('view').scrollTo(0,0)}
 $('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);$('go').onchange=e=>{s=+e.target.value;half=0;draw()};$('mode').onclick=()=>{single=!single;draw()};
-$('zi').onclick=()=>{z=Math.min(3,z*1.25);draw()};$('zo').onclick=()=>{z=Math.max(.6,z/1.25);draw()};
+function zoom(k){const v=$('view'),sh=$('sheet'),rv=v.getBoundingClientRect(),a=sh.getBoundingClientRect(),mx=rv.left+v.clientWidth/2,my=rv.top+Math.min(v.clientHeight,a.bottom-rv.top)/2,
+ cx=(mx-a.left)/a.width,cy=Math.min(1,Math.max(0,(my-a.top)/a.height));z=Math.min(3,Math.max(.6,z*k));draw();
+ const b=sh.getBoundingClientRect();v.scrollLeft+=b.left+cx*b.width-mx;v.scrollTop+=b.top+cy*b.height-my}
+$('zi').onclick=()=>zoom(1.25);$('zo').onclick=()=>zoom(1/1.25);
 $('ps').onclick=()=>step(-1);$('ns').onclick=()=>step(1);$('rs').onclick=()=>step(0);$('sl').onclick=()=>{sl=!sl;$('sl').classList.toggle('on',sl);if(sl){au.loop=false;$('loop').classList.remove('on');clearAB()}};
 $('bv').onclick=()=>{const ds=[...document.querySelectorAll('#voc details')],o=!ds.some(d=>d.open);st={all:o};sv();ds.forEach(d=>d.open=o);if(o)$('voc').scrollIntoView({behavior:'smooth',block:'start'})};
 $('play').onclick=()=>cur?(au.paused?(one?play(cur):(au.play())):au.pause()):play(TRACKS.find(t=>t.s==s)||TRACKS[0]);
@@ -128,7 +133,7 @@ $('ab').onclick=()=>{if(!cur)return;one=false;if(A==null){A=au.currentTime;$('ab
 au.ontimeupdate=()=>{if(B!=null&&au.currentTime>=B)au.currentTime=A;$('seek').value=au.duration?au.currentTime/au.duration*1000:0;$('tm').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
 au.onplay=()=>$('play').textContent='❚❚ 暫停';au.onpause=()=>$('play').textContent='▶ 整段';
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)&&e.key==' ')return;if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowLeft')mv(-1);if(e.key=='ArrowRight')mv(1);if(e.key==' '){e.preventDefault();$('play').click()}});
-$('lab').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.stopPropagation();$('file').click()}};new ResizeObserver(()=>draw()).observe($('view'));
+$('lab').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.stopPropagation();$('file').click()}};let RW=0,RH=0,RQ=0;new ResizeObserver(()=>{const v=$('view');if(Math.abs(v.offsetWidth-RW)<2&&Math.abs(v.offsetHeight-RH)<2)return;RW=v.offsetWidth;RH=v.offsetHeight;cancelAnimationFrame(RQ);RQ=requestAnimationFrame(draw)}).observe($('view'));
 // MP3 記在這台電腦的瀏覽器裡
 const db=f=>{try{const q=indexedDB.open('ec5u4',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{try{f(q.result.transaction('a','readwrite').objectStore('a'))}catch(e){}}}catch(e){}};
 const put=(n,f)=>{const t=get(n);if(t.src)URL.revokeObjectURL(t.src);t.src=URL.createObjectURL(f)};
